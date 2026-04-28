@@ -1,0 +1,6 @@
+[1G[0K⠙[1G[0K
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K⠙[1G[0K4:48:28 PM [express] Server successfully started on port 5000 in development mode
+Gmail transporter ready for sending emails

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeBud - Your Fitness Journey Starts Here</title>
+  <meta name="description" content="Track your workouts, set goals, and build healthy habits with LifeBud. Join thousands on their fitness journey.">
+  <style>
+    /* CSS Variables for theming */
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 222.2 84% 4.9%;
+      --card: 0 0% 100%;
+      --card-foreground: 222.2 84% 4.9%;
+      --popover: 0 0% 100%;
+      --popover-foreground: 222.2 84% 4.9%;
+      --primary: 222.2 47.4% 11.2%;
+      --primary-foreground: 210 40% 98%;
+      --secondary: 210 40% 96%;
+      --secondary-foreground: 222.2 84% 4.9%;
+      --muted: 210 40% 96%;
+      --muted-foreground: 215.4 16.3% 46.9%;
+      --accent: 210 40% 96%;
+      --accent-foreground: 222.2 84% 4.9%;
+      --destructive: 0 84.2% 60.2%;
+      --destructive-foreground: 210 40% 98%;
+      --border: 214.3 31.8% 91.4%;
+      --input: 214.3 31.8% 91.4%;
+      --ring: 222.2 84% 4.9%;
+      --radius: 0.5rem;
+    }
+
+    .dark {
+      --background: 222.2 84% 4.9%;
+      --foreground: 210 40% 98%;
+      --card: 222.2 84% 4.9%;
+      --card-foreground: 210 40% 98%;
+      --popover: 222.2 84% 4.9%;
+      --popover-foreground: 210 40% 98%;
+      --primary: 210 40% 98%;
+      --primary-foreground: 222.2 47.4% 11.2%;
+      --secondary: 217.2 32.6% 17.5%;
+      --secondary-foreground: 210 40% 98%;
+      --muted: 217.2 32.6% 17.5%;
+      --muted-foreground: 215 20.2% 65.1%;
+      --accent: 217.2 32.6% 17.5%;
+      --accent-foreground: 210 40% 98%;
+      --destructive: 0 62.8% 30.6%;
+      --destructive-foreground: 210 40% 98%;
+      --border: 217.2 32.6% 17.5%;
+      --input: 217.2 32.6% 17.5%;
+      --ring: 212.7 26.8% 83.9%;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* Header */
+    .header {
+      background-color: hsl(var(--card));
+      box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+      padding: 1rem 0;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .logo {
+      width: 3rem;
+      height: 3rem;
+      background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 1.25rem;
+    }
+
+    .logo-text {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: hsl(var(--foreground));
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4rem 0;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: hsl(var(--muted-foreground));
+      margin-bottom: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Cards */
+    .card {
+      background-color: hsl(var(--card));
+      border-radius: var(--radius);
+      box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.06);
+      overflow: hidden;
+    }
+
+    .card-content {
+      padding: 1.5rem;
+    }
+
+    /* Feature Cards */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 4rem 0;
+    }
+
+    .feature-card {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .feature-icon {
+      width: 4rem;
+      height: 4rem;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .feature-icon.workout {
+      background-color: rgba(59, 130, 246, 0.1);
+      color: #3B82F6;
+    }
+
+    .feature-icon.social {
+      background-color: rgba(234, 179, 8, 0.1);
+      color: #EAB308;
+    }
+
+    .feature-icon.community {
+      background-color: rgba(139, 92, 246, 0.1);
+      color: #8B5CF6;
+    }
+
+    .feature-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: hsl(var(--foreground));
+    }
+
+    .feature-description {
+      color: hsl(var(--muted-foreground));
+      margin-bottom: 1rem;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .feature-list-item {
+      color: hsl(var(--muted-foreground));
+      font-size: 0.875rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 0.75rem 1.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      border: 1px solid hsl(var(--border));
+      background-color: transparent;
+      color: hsl(var(--foreground));
+    }
+
+    .btn-outline:hover {
+      background-color: hsl(var(--accent));
+    }
+
+    .cta-section {
+      margin: 4rem 0;
+      text-align: center;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    /* Pricing Cards */
+    .pricing-section {
+      margin: 4rem 0;
+      text-align: center;
+    }
+
+    .pricing-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: hsl(var(--foreground));
+    }
+
+    .pricing-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .pricing-card {
+      border: 2px solid hsl(var(--border));
+      position: relative;
+    }
+
+    .pricing-card.featured {
+      border-color: #3B82F6;
+      transform: scale(1.05);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+      color: white;
+      padding: 0.25rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pricing-header {
+      padding: 2rem;
+      border-bottom: 1px solid hsl(var(--border));
+    }
+
+    .pricing-plan {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: hsl(var(--foreground));
+    }
+
+    .pricing-price {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: hsl(var(--foreground));
+      margin: 0.5rem 0;
+    }
+
+    .pricing-period {
+      color: hsl(var(--muted-foreground));
+      font-size: 0.875rem;
+    }
+
+    .pricing-features {
+      padding: 2rem;
+    }
+
+    .pricing-features ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: hsl(var(--foreground));
+    }
+
+    .check-icon {
+      width: 1rem;
+      height: 1rem;
+      background-color: #22C55E;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.75rem;
+    }
+
+    /* Footer */
+    .footer {
+      background-color: hsl(var(--muted));
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+      color: hsl(var(--muted-foreground));
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn {
+        width: 100%;
+        max-width: 300px;
+      }
+
+      .pricing-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-card.featured {
+        transform: none;
+      }
+    }
+
+    /* Animation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">LB</div>
+        <h1 class="logo-text">LifeBud</h1>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h2 class="hero-title animate-in">Your Fitness Journey Starts Here</h2>
+      <p class="hero-subtitle animate-in delay-1">
+        Track workouts, set goals, and build lasting healthy habits with LifeBud. 
+        Join thousands of fitness enthusiasts on their transformative journey.
+      </p>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="container">
+      <div class="card feature-card animate-in delay-1">
+        <div class="feature-icon workout">🏋️</div>
+        <h3 class="feature-title">Track Your Workouts</h3>
+        <p class="feature-description">
+          Plan and track your fitness journey with personalized workout routines, 
+          real-time session monitoring, and comprehensive progress analytics.
+        </p>
+        <ul class="feature-list">
+          <li class="feature-list-item">Custom workout plans</li>
+          <li class="feature-list-item">Real-time tracking</li>
+          <li class="feature-list-item">Progress analytics</li>
+        </ul>
+      </div>
+
+      <div class="card feature-card animate-in delay-2">
+        <div class="feature-icon social">🏆</div>
+        <h3 class="feature-title">Share Your Achievements</h3>
+        <p class="feature-description">
+          Celebrate your personal records and milestones by sharing them with the 
+          LifeBud community. Inspire others and get motivated by their success.
+        </p>
+        <ul class="feature-list">
+          <li class="feature-list-item">Personal records</li>
+          <li class="feature-list-item">Social sharing</li>
+          <li class="feature-list-item">Achievement posts</li>
+        </ul>
+      </div>
+
+      <div class="card feature-card animate-in delay-3">
+        <div class="feature-icon community">👥</div>
+        <h3 class="feature-title">Build Community</h3>
+        <p class="feature-description">
+          Connect with fellow fitness enthusiasts, follow friends' progress, 
+          and build a supportive community that keeps you motivated every day.
+        </p>
+        <ul class="feature-list">
+          <li class="feature-list-item">Social feed</li>
+          <li class="feature-list-item">Friend connections</li>
+          <li class="feature-list-item">Community support</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing-section">
+    <div class="container">
+      <h2 class="pricing-title">Choose Your Plan</h2>
+      <p class="hero-subtitle">Start your fitness journey with our flexible pricing options</p>
+      
+      <div class="pricing-cards">
+        <div class="card pricing-card">
+          <div class="pricing-header">
+            <h3 class="pricing-plan">Standard</h3>
+            <div class="pricing-price">$3.99</div>
+            <div class="pricing-period">per month</div>
+          </div>
+          <div class="pricing-features">
+            <ul>
+              <li><span class="check-icon">✓</span> Unlimited workout tracking</li>
+              <li><span class="check-icon">✓</span> Personal records tracking</li>
+              <li><span class="check-icon">✓</span> Basic social features</li>
+              <li><span class="check-icon">✓</span> Progress analytics</li>
+              <li><span class="check-icon">✓</span> Custom exercises</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card pricing-card featured">
+          <div class="pricing-badge">Most Popular</div>
+          <div class="pricing-header">
+            <h3 class="pricing-plan">Standard + AI</h3>
+            <div class="pricing-price">$3.99</div>
+            <div class="pricing-period">per month</div>
+          </div>
+          <div class="pricing-features">
+            <ul>
+              <li><span class="check-icon">✓</span> Everything in Standard</li>
+              <li><span class="check-icon">✓</span> AI-powered workout generation</li>
+              <li><span class="check-icon">✓</span> GPS tracking for runs</li>
+              <li><span class="check-icon">✓</span> Personalized training plans</li>
+              <li><span class="check-icon">✓</span> Advanced analytics</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <h2 class="hero-title">Ready to Start Your Journey?</h2>
+      <p class="hero-subtitle">
+        Join thousands of fitness enthusiasts who are already transforming their lives with LifeBud.
+      </p>
+      <div class="cta-buttons">
+        <a href="#" class="btn btn-primary" onclick="showComingSoon()">Get Started Free</a>
+        <a href="#" class="btn btn-outline" onclick="showComingSoon()">View Demo</a>
+      </div>
+      <p style="font-size: 0.75rem; color: hsl(var(--muted-foreground)); margin-top: 1rem;">
+        Start with a 1-month free trial • No credit card required • Cancel anytime
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 LifeBud. Your fitness journey starts here.</p>
+      <p style="margin-top: 0.5rem; font-size: 0.875rem;">
+        Built with ❤️ for fitness enthusiasts everywhere
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Simple animations
+    function animateOnScroll() {
+      const elements = document.querySelectorAll('.animate-in');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      });
+
+      elements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+        observer.observe(el);
+      });
+    }
+
+    // Coming soon modal
+    function showComingSoon() {
+      alert('🚀 Coming Soon!\n\nLifeBud is currently in development. Sign up for our newsletter to be notified when we launch!\n\nFeatures:\n• Workout tracking\n• Personal records\n• Social sharing\n• AI-powered workouts\n• And much more!');
+    }
+
+    // Theme toggle (optional)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      html.classList.remove(currentTheme);
+      html.classList.add(newTheme);
+      
+      localStorage.setItem('lifebud-theme', newTheme);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      animateOnScroll();
+      
+      // Load saved theme
+      const savedTheme = localStorage.getItem('lifebud-theme') || 'dark';
+      document.documentElement.classList.remove('light', 'dark');
+      document.documentElement.classList.add(savedTheme);
+    });
+
+    // Add some interactive hover effects
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+      });
+      
+      btn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+      });
+    });
+  </script>
+</body>
+</html>

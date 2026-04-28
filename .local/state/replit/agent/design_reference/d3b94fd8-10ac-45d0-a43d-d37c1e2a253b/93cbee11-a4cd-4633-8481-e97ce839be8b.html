@@ -1,0 +1,516 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JustWorkout - Mobile Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#223a5f',
+                        secondary: '#2ecc40',
+                        background: '#181b23',
+                        surface: '#23273a',
+                        accent: '#f1c40f',
+                        error: '#e74c3c'
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/heroicons@2.0.18/24/outline/index.css" rel="stylesheet">
+    <style>
+        .hero-gradient {
+            background: linear-gradient(135deg, #223a5f 0%, #2ecc40 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        .bottom-nav-shadow {
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+        }
+        .workout-card:active {
+            transform: scale(0.98);
+            transition: transform 0.1s;
+        }
+        .floating-action {
+            box-shadow: 0 8px 24px rgba(46, 204, 64, 0.4);
+        }
+        @keyframes pulse-success {
+            0%, 100% { background-color: #2ecc40; }
+            50% { background-color: #27ae60; }
+        }
+        .pulse-success {
+            animation: pulse-success 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-background text-white font-sans">
+    <!-- @COMPONENT: App Shell -->
+    <div class="min-h-screen bg-background">
+        
+        <!-- @COMPONENT: Header with User Profile -->
+        <header class="bg-surface px-4 py-3 flex items-center justify-between card-shadow relative z-10">
+            <div class="flex items-center space-x-3">
+                <!-- Profile avatar placeholder -->
+                <!-- A professional headshot of a young fitness enthusiast -->
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="User Profile" class="w-10 h-10 rounded-full border-2 border-secondary" data-mock="true">
+                <div>
+                    <h2 class="text-lg font-bold text-white" data-bind="user.name">Alex Johnson</h2>
+                    <p class="text-sm text-gray-400" data-bind="user.streak">12 day streak 🔥</p>
+                </div>
+            </div>
+            <button class="p-2 rounded-full bg-primary hover:bg-opacity-80 transition-colors" data-event="click:toggleNotifications">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5-5 5-5m-5 5H9m11 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </button>
+        </header>
+
+        <!-- @COMPONENT: Main Content Area -->
+        <main class="pb-20 px-4">
+            
+            <!-- @COMPONENT: Quick Stats Dashboard -->
+            <section class="mt-6 mb-8">
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-surface rounded-xl p-4 text-center card-shadow">
+                        <div class="text-2xl font-bold text-secondary" data-bind="stats.workoutsThisWeek">7</div>
+                        <div class="text-xs text-gray-400 mt-1">This Week</div>
+                    </div>
+                    <div class="bg-surface rounded-xl p-4 text-center card-shadow">
+                        <div class="text-2xl font-bold text-accent" data-bind="stats.totalTime">2h 45m</div>
+                        <div class="text-xs text-gray-400 mt-1">Total Time</div>
+                    </div>
+                    <div class="bg-surface rounded-xl p-4 text-center card-shadow">
+                        <div class="text-2xl font-bold text-white" data-bind="stats.personalRecords">3</div>
+                        <div class="text-xs text-gray-400 mt-1">New PRs</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- @COMPONENT: Active Workout Card -->
+            <section class="mb-8" data-implementation="Show only when workout is in progress">
+                <div class="bg-gradient-to-r from-secondary to-green-600 rounded-xl p-6 card-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white">Push Day Workout</h3>
+                        <div class="bg-white bg-opacity-20 rounded-full px-3 py-1">
+                            <span class="text-sm font-semibold" data-bind="workout.timer">45:23</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white text-opacity-90">Exercise 3 of 6</p>
+                            <p class="text-lg font-semibold text-white" data-bind="workout.currentExercise">Bench Press</p>
+                        </div>
+                        <button class="bg-white text-secondary px-6 py-2 rounded-full font-semibold hover:bg-opacity-90 transition-colors" data-event="click:resumeWorkout">
+                            Continue
+                        </button>
+                    </div>
+                    <div class="mt-4 bg-white bg-opacity-20 rounded-full h-2">
+                        <div class="bg-white h-2 rounded-full" style="width: 50%" data-bind="workout.progress"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- @COMPONENT: Workout Type Selection -->
+            <section class="mb-8">
+                <h3 class="text-xl font-bold mb-4">Start New Workout</h3>
+                <div class="space-y-4">
+                    <!-- @MAP: workoutTypes.map(type => ( -->
+                    <div class="workout-card bg-surface rounded-xl p-4 flex items-center justify-between card-shadow cursor-pointer" data-event="click:selectWorkoutType" data-type="weightlifting">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-white">Weightlifting</h4>
+                                <p class="text-sm text-gray-400">Build strength & muscle</p>
+                            </div>
+                        </div>
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+
+                    <div class="workout-card bg-surface rounded-xl p-4 flex items-center justify-between card-shadow cursor-pointer" data-event="click:selectWorkoutType" data-type="cardio">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-error rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-white">Cardio & Conditioning</h4>
+                                <p class="text-sm text-gray-400">Improve endurance</p>
+                            </div>
+                        </div>
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+
+                    <div class="workout-card bg-surface rounded-xl p-4 flex items-center justify-between card-shadow cursor-pointer" data-event="click:selectWorkoutType" data-type="functional">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-accent rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-background" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-white">Functional Training</h4>
+                                <p class="text-sm text-gray-400">Movement patterns</p>
+                            </div>
+                        </div>
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </section>
+
+            <!-- @COMPONENT: Recent Workouts -->
+            <section class="mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold">Recent Workouts</h3>
+                    <button class="text-secondary font-semibold" data-event="click:viewAllHistory">View All</button>
+                </div>
+                <div class="space-y-3">
+                    <!-- @MAP: recentWorkouts.map(workout => ( -->
+                    <div class="bg-surface rounded-lg p-4 card-shadow" data-mock="true">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold text-white">Pull Day Workout</h4>
+                            <span class="text-sm text-gray-400">2 days ago</span>
+                        </div>
+                        <div class="flex items-center space-x-4 text-sm text-gray-400">
+                            <span>6 exercises</span>
+                            <span>•</span>
+                            <span>52 min</span>
+                            <span>•</span>
+                            <span>18 sets</span>
+                        </div>
+                        <button class="mt-3 text-secondary font-semibold text-sm" data-event="click:repeatWorkout">Repeat Workout</button>
+                    </div>
+
+                    <div class="bg-surface rounded-lg p-4 card-shadow" data-mock="true">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold text-white">HIIT Cardio</h4>
+                            <span class="text-sm text-gray-400">4 days ago</span>
+                        </div>
+                        <div class="flex items-center space-x-4 text-sm text-gray-400">
+                            <span>5 exercises</span>
+                            <span>•</span>
+                            <span>25 min</span>
+                            <span>•</span>
+                            <span>12 rounds</span>
+                        </div>
+                        <button class="mt-3 text-secondary font-semibold text-sm" data-event="click:repeatWorkout">Repeat Workout</button>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- @COMPONENT: Floating Action Button -->
+        <button class="fixed bottom-24 right-6 w-14 h-14 bg-secondary rounded-full flex items-center justify-center floating-action z-20" data-event="click:quickStartWorkout">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+        </button>
+
+        <!-- @COMPONENT: Bottom Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-surface border-t border-gray-700 bottom-nav-shadow">
+            <div class="flex items-center justify-around py-2">
+                <button class="flex flex-col items-center p-2 text-secondary" data-event="click:navigateHome">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                    <span class="text-xs mt-1 font-medium">Home</span>
+                </button>
+                <button class="flex flex-col items-center p-2 text-gray-400" data-event="click:navigateWorkouts">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                    </svg>
+                    <span class="text-xs mt-1">Workouts</span>
+                </button>
+                <button class="flex flex-col items-center p-2 text-gray-400" data-event="click:navigateProgress">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                    <span class="text-xs mt-1">Progress</span>
+                </button>
+                <button class="flex flex-col items-center p-2 text-gray-400" data-event="click:navigateProfile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <span class="text-xs mt-1">Profile</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+    <!-- @END_COMPONENT: App Shell -->
+
+    <!-- @COMPONENT: Workout Session Modal (Fullscreen) -->
+    <div id="workoutSessionModal" class="fixed inset-0 bg-background z-50 hidden">
+        <div class="flex flex-col h-full">
+            <!-- Session Header -->
+            <header class="bg-surface px-4 py-4 flex items-center justify-between card-shadow">
+                <button class="p-2 rounded-full bg-gray-600 hover:bg-gray-500" data-event="click:pauseWorkout">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"/>
+                    </svg>
+                </button>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-white" data-bind="session.timer">45:23</div>
+                    <div class="text-sm text-gray-400" data-bind="session.currentExercise">Exercise 3 of 6</div>
+                </div>
+                <button class="p-2 rounded-full bg-error hover:bg-red-600" data-event="click:endWorkout">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Exercise Content -->
+            <main class="flex-1 overflow-y-auto px-4 py-6">
+                <!-- Current Exercise Card -->
+                <div class="bg-surface rounded-xl p-6 mb-6 card-shadow">
+                    <h2 class="text-2xl font-bold text-white mb-2" data-bind="exercise.name">Bench Press</h2>
+                    <p class="text-gray-400 mb-4" data-bind="exercise.instructions">Chest, Triceps, Shoulders</p>
+                    
+                    <!-- Set Tracking -->
+                    <div class="space-y-4">
+                        <!-- @MAP: exercise.sets.map((set, index) => ( -->
+                        <div class="bg-background rounded-lg p-4" data-mock="true">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-lg font-semibold text-white">Set 1</span>
+                                <span class="text-sm text-gray-400">Previous: 135 lbs × 8</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Weight Input -->
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Weight (lbs)</label>
+                                    <div class="flex items-center bg-surface rounded-lg">
+                                        <button class="p-3 text-gray-400 hover:text-white" data-event="click:decrementWeight">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                                            </svg>
+                                        </button>
+                                        <input type="number" value="135" class="flex-1 bg-transparent text-white text-center text-lg font-semibold py-2 border-none outline-none" data-bind="set.weight">
+                                        <button class="p-3 text-gray-400 hover:text-white" data-event="click:incrementWeight">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Reps Input -->
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Reps</label>
+                                    <div class="flex items-center bg-surface rounded-lg">
+                                        <button class="p-3 text-gray-400 hover:text-white" data-event="click:decrementReps">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                                            </svg>
+                                        </button>
+                                        <input type="number" value="8" class="flex-1 bg-transparent text-white text-center text-lg font-semibold py-2 border-none outline-none" data-bind="set.reps">
+                                        <button class="p-3 text-gray-400 hover:text-white" data-event="click:incrementReps">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="w-full mt-4 bg-secondary text-white py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors" data-event="click:completeSet">
+                                Complete Set
+                            </button>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                        <!-- Completed Sets -->
+                        <div class="bg-gray-700 bg-opacity-50 rounded-lg p-4" data-mock="true">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-400">Set 1 ✓</span>
+                                <span class="text-gray-400">135 lbs × 8 reps</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rest Timer Card -->
+                <div class="bg-accent rounded-xl p-6 mb-6 card-shadow" data-implementation="Show during rest periods">
+                    <div class="text-center">
+                        <h3 class="text-xl font-bold text-background mb-2">Rest Timer</h3>
+                        <div class="text-4xl font-bold text-background mb-4" data-bind="restTimer">2:15</div>
+                        <div class="flex justify-center space-x-4">
+                            <button class="bg-background text-accent px-6 py-2 rounded-lg font-semibold" data-event="click:skipRest">Skip</button>
+                            <button class="bg-background text-accent px-6 py-2 rounded-lg font-semibold" data-event="click:addTime">+30s</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercise Navigation -->
+                <div class="flex justify-between">
+                    <button class="bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold" data-event="click:previousExercise">Previous</button>
+                    <button class="bg-secondary text-white px-6 py-3 rounded-lg font-semibold" data-event="click:nextExercise">Next Exercise</button>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Workout Session Modal -->
+
+    <!-- @COMPONENT: Workout Plan Selection Modal -->
+    <div id="planSelectionModal" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden flex items-end">
+        <div class="bg-surface w-full max-h-96 rounded-t-2xl overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-white">Select Workout Plan</h3>
+                    <button class="p-2 rounded-full hover:bg-gray-600" data-event="click:closePlanModal">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="space-y-4 max-h-64 overflow-y-auto">
+                    <!-- @MAP: plannedWorkouts.map(plan => ( -->
+                    <div class="bg-background rounded-lg p-4 cursor-pointer hover:bg-opacity-80" data-event="click:selectPlan" data-mock="true">
+                        <h4 class="font-semibold text-white mb-2">Push Day - Chest Focus</h4>
+                        <p class="text-sm text-gray-400 mb-2">6 exercises • 45-60 min</p>
+                        <div class="text-xs text-gray-500">Bench Press, Incline DB Press, Dips, Shoulder Press...</div>
+                    </div>
+
+                    <div class="bg-background rounded-lg p-4 cursor-pointer hover:bg-opacity-80" data-event="click:selectPlan" data-mock="true">
+                        <h4 class="font-semibold text-white mb-2">Full Body Strength</h4>
+                        <p class="text-sm text-gray-400 mb-2">8 exercises • 60-75 min</p>
+                        <div class="text-xs text-gray-500">Squats, Deadlifts, Bench Press, Rows...</div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <button class="w-full mt-6 bg-secondary text-white py-3 rounded-lg font-semibold" data-event="click:startSelectedPlan">
+                    Start Workout
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Workout Plan Selection Modal -->
+
+    <script>
+        // TODO: Implement React component logic, state management, and API integration
+        // TODO: Add PWA service worker for offline functionality
+        // TODO: Implement touch gestures and haptic feedback
+        // TODO: Add workout session persistence
+        // TODO: Integrate with fitness tracking APIs
+        
+        (function() {
+            // Mobile-first interaction enhancements
+            
+            // Touch feedback for workout cards
+            const workoutCards = document.querySelectorAll('.workout-card');
+            workoutCards.forEach(card => {
+                card.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                card.addEventListener('touchend', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // Mock timer functionality for demo
+            let timerInterval;
+            function startTimer() {
+                let seconds = 0;
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    const minutes = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    const timeString = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                    
+                    const timerElements = document.querySelectorAll('[data-bind*="timer"]');
+                    timerElements.forEach(el => el.textContent = timeString);
+                }, 1000);
+            }
+
+            // Modal management
+            window.showWorkoutSession = function() {
+                document.getElementById('workoutSessionModal').classList.remove('hidden');
+                startTimer();
+            };
+
+            window.hideWorkoutSession = function() {
+                document.getElementById('workoutSessionModal').classList.add('hidden');
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+            };
+
+            window.showPlanSelection = function() {
+                document.getElementById('planSelectionModal').classList.remove('hidden');
+            };
+
+            window.hidePlanSelection = function() {
+                document.getElementById('planSelectionModal').classList.add('hidden');
+            };
+
+            // Demo interactions
+            document.querySelector('[data-event="click:resumeWorkout"]')?.addEventListener('click', showWorkoutSession);
+            document.querySelector('[data-event="click:quickStartWorkout"]')?.addEventListener('click', showPlanSelection);
+            document.querySelector('[data-event="click:endWorkout"]')?.addEventListener('click', hideWorkoutSession);
+            document.querySelector('[data-event="click:closePlanModal"]')?.addEventListener('click', hidePlanSelection);
+            document.querySelector('[data-event="click:startSelectedPlan"]')?.addEventListener('click', function() {
+                hidePlanSelection();
+                showWorkoutSession();
+            });
+
+            // Workout type selection
+            document.querySelectorAll('[data-event="click:selectWorkoutType"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showPlanSelection();
+                });
+            });
+
+            // Increment/Decrement controls
+            document.querySelectorAll('[data-event="click:incrementWeight"], [data-event="click:incrementReps"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.parentElement.querySelector('input');
+                    input.value = parseInt(input.value) + 1;
+                });
+            });
+
+            document.querySelectorAll('[data-event="click:decrementWeight"], [data-event="click:decrementReps"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.parentElement.querySelector('input');
+                    const newValue = Math.max(0, parseInt(input.value) - 1);
+                    input.value = newValue;
+                });
+            });
+
+            // Complete set animation
+            document.querySelector('[data-event="click:completeSet"]')?.addEventListener('click', function() {
+                this.textContent = 'Set Completed ✓';
+                this.classList.add('pulse-success');
+                setTimeout(() => {
+                    this.textContent = 'Complete Set';
+                    this.classList.remove('pulse-success');
+                }, 2000);
+            });
+
+        })();
+    </script>
+</body>
+</html>
